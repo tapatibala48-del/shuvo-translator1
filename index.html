@@ -1,1 +1,419 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Shuvo Translator Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
 
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1a1a2e;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            background: #16213e;
+            border-radius: 20px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            background: #0f3460;
+            padding: 25px 30px;
+            text-align: center;
+            border-bottom: 1px solid #e94560;
+        }
+        header h1 { 
+            font-size: 1.9rem; 
+            font-weight: 700; 
+            color: #fff;
+            letter-spacing: 1px;
+        }
+        header h1 i { color: #e94560; margin-right: 10px; }
+        header p { font-size: 0.9rem; color: #aaa; margin-top: 5px; }
+
+        /* Control Panel */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background: #1a1a2e;
+        }
+
+        .select-wrapper { position: relative; }
+        
+        select {
+            appearance: none;
+            padding: 12px 50px 12px 20px;
+            border-radius: 10px;
+            border: 2px solid #0f3460;
+            background: #16213e;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 160px;
+        }
+
+        select:hover, select:focus { border-color: #e94560; outline: none; }
+
+        .select-wrapper::after {
+            content: "\f0d7";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: #e94560;
+            font-size: 1rem;
+        }
+
+        .swap-btn {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: #e94560;
+            color: #fff;
+            font-size: 1.3rem;
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s;
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+        }
+
+        .swap-btn:hover {
+            transform: rotate(180deg) scale(1.1);
+            background: #fff;
+            color: #e94560;
+        }
+
+        /* Main Body */
+        .main-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        @media (max-width: 768px) {
+            .main-body { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            padding: 30px;
+            position: relative;
+            min-height: 350px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:first-child { border-right: 1px solid #0f3460; }
+        
+        textarea {
+            width: 100%;
+            flex-grow: 1;
+            border: none;
+            resize: none;
+            font-size: 1.2rem;
+            color: #eaeaea;
+            line-height: 1.7;
+            background: transparent;
+            font-weight: 400;
+        }
+
+        textarea:focus { outline: none; }
+        textarea::placeholder { color: #666; font-weight: 300; }
+
+        /* Utility Footer */
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #0f3460;
+        }
+
+        .char-count {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .actions i {
+            font-size: 1.1rem;
+            color: #888;
+            cursor: pointer;
+            margin-left: 18px;
+            transition: all 0.2s;
+        }
+
+        .actions i:hover { color: #e94560; transform: translateY(-2px); }
+
+        /* Loading */
+        .loading-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(22, 33, 62, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        .spinner {
+            width: 50px; height: 50px;
+            border: 5px solid #0f3460;
+            border-top-color: #e94560;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-language"></i>Sk Shuvo Translator Pro</h1>
+            <p>Powered by Google Engine | 100% Accurate</p>
+        </header>
+
+        <div class="controls">
+            <div class="select-wrapper">
+                <select id="fromLang">
+                    <option value="auto">Auto Detect</option>
+                    <option value="bn" selected>বাংলা</option>
+                    <option value="en">English</option>
+                    <option value="hi">Hindi</option>
+                    <option value="ar">Arabic</option>
+                    <option value="es">Spanish</option>
+                    <option value="fr">French</option>
+                    <option value="de">German</option>
+                    <option value="ja">Japanese</option>
+                    <option value="zh">Chinese</option>
+                </select>
+            </div>
+
+            <button class="swap-btn" onclick="swapLanguages()">
+                <i class="fas fa-exchange-alt"></i>
+            </button>
+
+            <div class="select-wrapper">
+                <select id="toLang">
+                    <option value="en" selected>English</option>
+                    <option value="bn">বাংলা</option>
+                    <option value="hi">Hindi</option>
+                    <option value="ar">Arabic</option>
+                    <option value="es">Spanish</option>
+                    <option value="fr">French</option>
+                    <option value="de">German</option>
+                    <option value="ja">Japanese</option>
+                    <option value="zh">Chinese</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="main-body">
+            <!-- Input Section -->
+            <div class="card">
+                <div class="loading-overlay" id="loaderLeft"><div class="spinner"></div></div>
+                <textarea id="fromText" placeholder="এখানে লিখুন... (Type here)"></textarea>
+                <div class="card-footer">
+                    <div class="char-count"><span id="charCount">0</span> / 5000 characters</div>
+                    <div class="actions">
+                        <i class="fas fa-volume-up" onclick="speakText('from')" title="Listen"></i>
+                        <i class="fas fa-copy" onclick="copyText('from')" title="Copy"></i>
+                        <i class="fas fa-trash" onclick="clearText()" title="Clear"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output Section -->
+            <div class="card" style="background: #1a1a2e;">
+                <textarea id="toText" placeholder="অনুবাদ এখানে দেখা যাবে..." readonly></textarea>
+                <div class="card-footer">
+                    <div class="char-count" id="detectedLang"></div>
+                    <div class="actions">
+                        <i class="fas fa-volume-up" onclick="speakText('to')" title="Listen"></i>
+                        <i class="fas fa-copy" onclick="copyText('to')" title="Copy"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fromText = document.getElementById("fromText");
+        const toText = document.getElementById("toText");
+        const fromLang = document.getElementById("fromLang");
+        const toLang = document.getElementById("toLang");
+        const loaderLeft = document.getElementById("loaderLeft");
+        const charCount = document.getElementById("charCount");
+        const detectedLangEl = document.getElementById("detectedLang");
+        
+        // Real-Time Translation Logic with Debounce
+        let timeoutId;
+        function debounceTranslate() {
+            clearTimeout(timeoutId);
+            // Start translation after user stops typing for 500ms
+            timeoutId = setTimeout(translateText, 500);
+        }
+
+        fromText.addEventListener("input", debounceTranslate);
+        fromLang.addEventListener("change", translateText);
+        toLang.addEventListener("change", translateText);
+
+        // Main Translation Function using Google API Endpoint
+        async function translateText() {
+            let text = fromText.value;
+            let sourceLang = fromLang.value;
+            let targetLang = toLang.value;
+
+            // Character Count Update
+            charCount.innerText = text.length;
+            if (text.length > 5000) {
+                alert("Max 5000 characters allowed!");
+                return;
+            }
+
+            if (!text) {
+                toText.value = "";
+                detectedLangEl.innerText = "";
+                return;
+            }
+
+            loaderLeft.style.display = "flex";
+
+            // Constructing Google Translate API URL
+            // This endpoint directly fetches real Google Translation data
+            let url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang}&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
+
+            try {
+                let response = await fetch(url);
+                let data = await response.json();
+                
+                loaderLeft.style.display = "none";
+
+                // Parsing the unique array response from Google
+                // data[0] contains the translated text chunks
+                // data[2] contains the detected source language (if sl=auto)
+                
+                if(data && data[0]) {
+                    let translatedText = "";
+                    // Loop through the chunks and join them
+                    data[0].forEach(item => {
+                        if(item[0]) {
+                            translatedText += item[0];
+                        }
+                    });
+                    toText.value = translatedText;
+                } else {
+                    toText.value = "Translation error";
+                }
+
+                // Show detected language if Auto mode is on
+                if(sourceLang === "auto" && data[2]) {
+                    let detectedLangCode = data[2];
+                    let langName = getLangName(detectedLangCode);
+                    detectedLangEl.innerText = `Detected: ${langName}`;
+                } else {
+                    detectedLangEl.innerText = "";
+                }
+
+            } catch (error) {
+                loaderLeft.style.display = "none";
+                console.error("Error:", error);
+                toText.value = "⚠️ Network Error. Try again.";
+            }
+        }
+
+        // Helper function to get language name from code
+        function getLangName(code) {
+            const languages = {
+                'en': 'English', 'bn': 'বাংলা', 'hi': 'Hindi', 'ar': 'Arabic',
+                'es': 'Spanish', 'fr': 'French', 'de': 'German', 'ja': 'Japanese',
+                'zh': 'Chinese', 'auto': 'Auto'
+            };
+            return languages[code] || code;
+        }
+
+        function swapLanguages() {
+            // Swap Select Boxes
+            let tempLang = fromLang.value;
+            // We cannot swap 'auto' to the target side, so we handle it
+            if(tempLang === "auto") {
+                // If source was auto, we set source to what target was
+                // And target to the detected language (if possible, or just English)
+                // For simplicity, just swapping values:
+                fromLang.value = toLang.value;
+                toLang.value = "bn"; // Defaulting second to Bengali or keep logic simple
+            } else {
+                fromLang.value = toLang.value;
+                toLang.value = tempLang;
+            }
+
+            // Swap Texts
+            let tempText = fromText.value;
+            fromText.value = toText.value;
+            toText.value = tempText;
+            
+            // Re-translate
+            translateText();
+        }
+
+        function copyText(type) {
+            let textArea = (type === 'from') ? fromText : toText;
+            if(textArea.value) {
+                navigator.clipboard.writeText(textArea.value);
+                alert("Copied!");
+            }
+        }
+
+        function clearText() {
+            fromText.value = "";
+            toText.value = "";
+            charCount.innerText = "0";
+            detectedLangEl.innerText = "";
+        }
+
+        function speakText(type) {
+            let textArea = (type === 'from') ? fromText : toText;
+            let langCode = (type === 'from') ? fromLang.value : toLang.value;
+            
+            if(textArea.value === "") return;
+
+            // If auto-detect is on, use the detected language for speech if available
+            if(type === 'from' && langCode === "auto") {
+                // Default fallback for speech
+                langCode = "en"; 
+            }
+
+            let utterance = new SpeechSynthesisUtterance(textArea.value);
+            utterance.lang = langCode;
+            utterance.rate = 0.9;
+            speechSynthesis.speak(utterance);
+        }
+    </script>
+</body>
+</html>
